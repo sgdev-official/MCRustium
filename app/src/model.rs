@@ -289,7 +289,10 @@ pub fn detect_resources(configured: &str) -> Option<PathBuf> {
         let launcher = PathBuf::from(appdata).join("horizon-launcher");
         for version in subdirs(&launcher.join("versions")) {
             if is_resources(&version) {
-                found.push((modified(&version.join("horizon-resources.json")), version));
+                found.push((
+                    modified(&version.join("horizon-resources.json")),
+                    version.clone(),
+                ));
             }
             push_for_root(&version, &mut found);
         }

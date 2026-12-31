@@ -93,7 +93,7 @@ pub fn wallpaper_rgba(w: u32, h: u32) -> Vec<u8> {
             g += 0.55 * ribbon2;
             b += 0.70 * ribbon2;
             // Sparse stars.
-            let mut seed = (py.wrapping_mul(374_761_393)).wrapping_add((px.wrapping_mul(668_265_263)));
+            let mut seed = py.wrapping_mul(374_761_393).wrapping_add(px.wrapping_mul(668_265_263));
             seed ^= seed >> 13;
             seed = seed.wrapping_mul(1_274_126_177);
             seed ^= seed >> 16;

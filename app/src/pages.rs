@@ -414,18 +414,28 @@ impl Mcrustium {
             };
             ui.secondary(&mode_line);
             match &account {
-                Some(acc) => ui.caption(&format!(
-                    "Account: {} · {} · Ely.by session",
-                    acc.username,
-                    acc.remaining_label()
-                )),
-                None => ui.caption(
-                    "Account: offline mode. Sign in with Ely.by on the Account page for online servers and your skin.",
-                ),
+                Some(acc) => {
+                    ui.caption(&format!(
+                        "Account: {} · {} · Ely.by session",
+                        acc.username,
+                        acc.remaining_label()
+                    ));
+                }
+                None => {
+                    ui.caption(
+                        "Account: offline mode. Sign in with Ely.by on the Account page for online servers and your skin.",
+                    );
+                }
             }
             match &resources {
-                Some(path) => ui.caption(&format!("Resources: {}", path.display())),
-                None => ui.caption("Resources: not prepared yet — open Settings to prepare them."),
+                Some(path) => {
+                    ui.caption(&format!("Resources: {}", path.display()));
+                }
+                None => {
+                    ui.caption(
+                        "Resources: not prepared yet — open Settings to prepare them.",
+                    );
+                }
             }
             if running {
                 ui.horizontal(|ui| {
