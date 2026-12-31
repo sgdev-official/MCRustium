@@ -103,11 +103,14 @@ jobs:
           mkdir -p "$out/crates/horizon-prepare/src"
           cp dist/app/MCRustium.exe "$out/"
           cp dist/engine/horizon-client.exe dist/engine/horizon-prepare.exe "$out/"
-          cp research-lock.json icon.png icon.ico README.md LICENSE THIRD_PARTY_NOTICES.md "$out/"
-          # horizon-prepare compiles its exporter classes from these sources on first prepare.
+          cp icon.png icon.ico README.md LICENSE "$out/"
+          # horizon-prepare reads these from its root: the version pins and the
+          # exporter sources it compiles (and caches) on first prepare.
+          cp engine/research-lock.json engine/THIRD_PARTY_NOTICES.md "$out/"
+          cp engine/LICENSE "$out/Horizon-LICENSE"
           cp engine/crates/horizon-prepare/src/exporters.rs "$out/crates/horizon-prepare/src/"
           cp -r engine/mods "$out/mods"
-          for f in MCRustium.exe horizon-client.exe horizon-prepare.exe research-lock.json; do
+          for f in MCRustium.exe horizon-client.exe horizon-prepare.exe research-lock.json THIRD_PARTY_NOTICES.md LICENSE mods/horizon/src/test/java/dev/horizonlab/parity/PrepareWorker.java crates/horizon-prepare/src/exporters.rs; do
             test -f "$out/$f" || { echo "::error::missing $f"; exit 1; }
           done
           ls -la "$out"
