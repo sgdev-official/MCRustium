@@ -23,11 +23,11 @@ No Microsoft account is required, no client secret ships in the app, no Java is 
 
 Builds are produced by [`.github/workflows/build.yml`](.github/workflows/build.yml) on every push to `main`, on pull requests, and on `v*` tags (which also publish a GitHub Release).
 
-1. Open the **Actions** tab and pick the latest successful `build` run.
-2. Download the **`MCRustium-windows-x64`** artifact and extract it.
-3. Run `MCRustium.exe`.
+**From a release (recommended):** open the [latest release](https://github.com/sgdev-official/MCRustium/releases/latest) and download `MCRustium-Setup-<version>-windows-x64.exe` — an Inno Setup installer that puts MCRustium in `%LOCALAPPDATA%\Programs\MCRustium` (no administrator prompt, because the engine writes prepared resources next to itself), adds Start-menu and desktop shortcuts, and registers an uninstaller. A portable `MCRustium-windows-x64.zip` is attached to every release as well.
 
-The extracted folder contains:
+**From a workflow run:** open the **Actions** tab, pick the latest successful `build` run, and download the **`MCRustium-installer`** (setup `.exe`) or **`MCRustium-windows-x64`** (portable zip, extract it and run `MCRustium.exe`).
+
+Both packages contain the same files:
 
 | File | Purpose |
 | --- | --- |
@@ -85,7 +85,8 @@ app/                  MCRustium UI crate (rust-glass 0.5.1)
   src/launch.rs       session file, engine launch, horizon-prepare runner
   src/art.rs          procedural aurora wallpaper, icon decoding, colours
 engine/               Horizon workspace (MIT) with Ely.by session support
-.github/workflows/    CI: engine + app on windows-latest, packaging, releases
+installer/            Inno Setup script for MCRustium-Setup-<version>-windows-x64.exe
+.github/workflows/    CI: engine + app on windows-latest, packaging, installer, releases
 icon.png / icon.ico   MCRustium icon
 ```
 
@@ -95,7 +96,7 @@ Nothing is compiled locally by the maintainers; GitHub Actions does everything:
 
 - **Engine job**: `cargo build --release --locked -p horizon-client -p horizon-client-lib --bin horizon-client -p horizon-prepare --bin horizon-prepare` in `engine/` with `RUSTFLAGS="-C target-feature=+crt-static"`.
 - **UI job**: `cargo build --release` in `app/` (no lockfile is committed for the app yet; CI resolves it).
-- **Package job**: assembles `MCRustium-windows-x64.zip` and, on `v*` tags, publishes a GitHub Release.
+- **Package job**: assembles `MCRustium-windows-x64.zip`, compiles `installer/MCRustium.iss` with Inno Setup into `MCRustium-Setup-<version>-windows-x64.exe` (installing/upgrading Inno Setup with Chocolatey if the runner's copy is missing or older than 6.3), and on `v*` tags publishes both files to a GitHub Release (or uploads them to the existing release when re-run on a tag).
 
 To reproduce locally on Windows you need Rust stable (Horizon pins `rust-version = 1.95`) and the MSVC toolchain; run the same commands from `engine/` and `app/`.
 

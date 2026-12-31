@@ -119,10 +119,52 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path release/MCRustium -DestinationPath release/MCRustium-windows-x64.zip -Force
 
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          $needInstall = -not (Test-Path $iscc)
+          if (-not $needInstall) {
+            # x64compatible architecture identifiers need Inno Setup 6.3 or newer.
+            $ver = (Get-Item $iscc).VersionInfo.ProductVersion
+            if ($ver -match '^(\d+)\.(\d+)') {
+              $maj = [int]$Matches[1]; $min = [int]$Matches[2]
+              if ($maj -lt 6 -or ($maj -eq 6 -and $min -lt 3)) { $needInstall = $true }
+            }
+            Write-Host "Found Inno Setup $ver"
+          }
+          if ($needInstall) {
+            Write-Host 'Installing/upgrading Inno Setup via Chocolatey...'
+            choco upgrade innosetup -y --no-progress
+            $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          }
+          if (-not (Test-Path $iscc)) {
+            $cmd = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source } else { throw 'ISCC.exe not found after installing Inno Setup' }
+          }
+
+          # refs/tags/v0.1.0 -> AppVersion 0.1.0; anything else -> 0.1.0-dev.
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $ver = $env:GITHUB_REF.Substring(11) } else { $ver = '0.1.0-dev' }
+          if ($ver -match '^(\d+(?:\.\d+){0,3})') { $num = $Matches[1] } else { $num = '0.1.0' }
+          $nums = @($num.Split('.'))
+          while ($nums.Count -lt 4) { $nums += '0' }
+          $verNum = ($nums | Select-Object -First 4) -join '.'
+          Write-Host "Building MCRustium-Setup-$ver-windows-x64.exe (version resource $verNum)"
+          & $iscc "/DAppVersion=$ver" "/DAppVersionNumeric=$verNum" 'installer\MCRustium.iss'
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with exit code $LASTEXITCODE" }
+          Get-ChildItem release\installer | Format-Table Name, Length
+
       - uses: actions/upload-artifact@v7
         with:
           name: MCRustium-windows-x64
           path: release/MCRustium-windows-x64.zip
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MCRustium-installer
+          path: release/installer/*.exe
           if-no-files-found: error
 
       - name: Publish GitHub release
@@ -131,4 +173,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" release/MCRustium-windows-x64.zip --title "MCRustium ${GITHUB_REF_NAME}" --generate-notes
+          set -euo pipefail
+          assets=(release/MCRustium-windows-x64.zip release/installer/*.exe)
+          ls -la "${assets[@]}"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" "${assets[@]}" --title "MCRustium ${GITHUB_REF_NAME}" --generate-notes
+          fi
+          gh release view "${GITHUB_REF_NAME}" --json url,assets --jq '.url, (.assets[] | "\(.name) \(.size)")'

@@ -3,6 +3,7 @@
 /app/Cargo.lock.bak
 /dist/
 /release/
+/installer/Output/
 *.pdb
 *.log
 
