@@ -1,0 +1,12 @@
+# Build output (everything is built on GitHub Actions)
+/app/target/
+/app/Cargo.lock.bak
+/dist/
+/release/
+*.pdb
+*.log
+
+# Local data and scratch files
+.local/
+.DS_Store
+Thumbs.db
