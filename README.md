@@ -34,7 +34,8 @@ The extracted folder contains:
 | `MCRustium.exe` | The liquid-glass launcher (rust-glass 0.5.1) |
 | `horizon-client.exe` | Horizon's Minecraft client (Ely.by session support included) |
 | `horizon-prepare.exe` | Horizon's resource preparer |
-| `research-lock.json`, `mods/`, `crates/` | Sources the preparer uses to compile Horizon's exporter classes |
+| `research-lock.json`, `mods/`, `crates/` | Version pins and sources the preparer uses to compile Horizon's exporter classes |
+| `LICENSE`, `Horizon-LICENSE`, `THIRD_PARTY_NOTICES.md` | MCRustium's MIT license and Horizon's license and notices |
 
 ## First run
 
@@ -67,7 +68,7 @@ horizon-client.exe (engine/, Horizon workspace)
      reads and deletes the session file at startup
 ```
 
-- `engine/` is an unmodified Horizon workspace layout (MIT) with small, focused patches in `crates/horizon-client-render/src/auth.rs` and `skins.rs` to accept `user_type: "elyby"` and speak Ely.by's session protocol. It builds with the upstream release command and `--locked`.
+- `engine/` is an unmodified Horizon workspace layout (MIT) with small, focused patches to accept `user_type: "elyby"` and speak Ely.by's session protocol: `crates/horizon-client-render/src/auth.rs` and `skins.rs` (provider-aware discovery, textures and texture hosts) and the four skin-unpack call sites in `crates/horizon-client/src/game/remote.rs` and `block_entity_anims.rs`. It builds with the upstream release command and `--locked`.
 - `app/` is a separate Cargo project so the launcher's dependencies never collide with the engine's patched wgpu. It spawns the bundled engine and never links against it.
 - Microsoft-only services (account status, chat key certificates) are skipped for Ely.by sessions. Ely.by's session services do not provide them.
 
